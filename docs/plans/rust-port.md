@@ -72,6 +72,9 @@ new Python release or library update can no longer break an install.
 5. [ ] Hardware check on the new Windows PC (needs a device).
 6. [ ] Release v3.0.0 from this repository after hardware checks pass on Windows
        and Linux. (The Python repository is maintained separately and does not
-       link to or package the Rust build.)
+       package the Rust build; its README points here, see step 8.)
 7. [x] Own repository (2026-12-05): `config.ini.example`, `LICENSE`, startup script and CI moved in; test path fixed.
 8. [x] Python repo stays Python only (JC, 2026-12-05): its Rust README section, CI, plan and `-Exe` script option were removed.
+   Its README opens with a notice that the gateway is moving to this Rust version and links here;
+   the Python version gets fixes only until v3.0.0.
+9. [ ] Make this repository public, so the link in the Python README works for everyone.
