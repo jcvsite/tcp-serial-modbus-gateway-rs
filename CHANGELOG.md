@@ -15,6 +15,9 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
   (`/health`, `/status`, `/metrics`); others get `403`. Empty = all, as before. Before,
   anyone on the network could read the status. Tests: `health_http_allowed_hosts`,
   `health_allowed_hosts_parsed`.
+- README in the same layout as the Python version (2026-12-05): screenshot, badges, features,
+  configuration table, project layout and support links. Added `CONTRIBUTING.md`, `SECURITY.md`
+  and `.github/FUNDING.yml` for this repository.
 
 ### Changed
 - **Own repository (2026-12-05):** the Rust build moved from the `rust/` folder of

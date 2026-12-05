@@ -18,6 +18,7 @@
 
 - [ ] CI: move `actions/checkout`, `upload-artifact`, `download-artifact` to versions that run on Node.js 24 (Node 20 deprecation warning).
 - [ ] Status screen checked by eye in Windows Terminal, classic console, and a Linux terminal.
+- [ ] Replace `screenshots/screenshot.png` (taken from the Python version, same layout) with a screenshot of the Rust build on real devices.
 - [~] Solis inverter over Modbus RTU (needs the device).
 - [~] Seplos v2 BMS over the generic bridge (needs the device).
 - [~] Raspberry Pi (arm64 and armv7) with a USB-RS485 adapter.
