@@ -1,0 +1,107 @@
+name: Rust
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  build:
+    name: build ${{ matrix.target }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, exe: .exe }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc, exe: .exe }
+          # musl: fully static, runs on any Linux distribution.
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, cross: true }
+          # Raspberry Pi 3/4/5 (64-bit OS) and other ARM64 boards.
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-musl, cross: true }
+          # Raspberry Pi 2/3/4 with a 32-bit OS.
+          - { os: ubuntu-latest, target: armv7-unknown-linux-musleabihf, cross: true }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install cross
+        if: matrix.cross
+        run: cargo install cross --locked --version 0.2.5
+      - name: Build
+        shell: bash
+        run: |
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            cross build --release --locked --target ${{ matrix.target }}
+          else
+            cargo build --release --locked --target ${{ matrix.target }}
+          fi
+      - name: Package
+        shell: bash
+        run: |
+          VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          NAME=tcp-serial-modbus-gateway-$VERSION-${{ matrix.target }}
+          mkdir -p dist/$NAME
+          cp target/${{ matrix.target }}/release/tcp-serial-modbus-gateway${{ matrix.exe }} dist/$NAME/
+          cp config.ini.example LICENSE CHANGELOG.md dist/$NAME/
+          mkdir -p dist/$NAME/scripts && cp scripts/Register-GatewayTask.ps1 dist/$NAME/scripts/
+          cp README.md dist/$NAME/README.md
+          cd dist
+          if [ "${{ matrix.exe }}" = ".exe" ]; then
+            7z a $NAME.zip $NAME > /dev/null
+          else
+            tar czf $NAME.tar.gz $NAME
+          fi
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+
+  release:
+    name: publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          draft: true

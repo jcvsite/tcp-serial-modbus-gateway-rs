@@ -1,0 +1,68 @@
+; =============================================================================
+; config.ini.example — TCP Serial Modbus Gateway
+; Copy to config.ini and edit for your hardware:
+;   cp config.ini.example config.ini   (Linux/macOS)
+;   copy config.ini.example config.ini (Windows)
+;   tcp-serial-modbus-gateway        (or tcp-serial-modbus-gateway.exe)
+; =============================================================================
+
+[gateway]
+listen_host = 0.0.0.0
+log_level = INFO
+; 0 = disable HTTP health/metrics; e.g. 8080 enables /health /status /metrics
+health_http_port = 8080
+; Seconds between config.ini mtime polls (0 = disable auto-reload; UI 'r' still works)
+config_reload_sec = 2
+
+; ---------------------------------------------------------------------------
+; Generic CR-delimited serial bridge (e.g. Seplos BMS text protocol)
+; ---------------------------------------------------------------------------
+[serial_port_1]
+name = Seplos_BMS_GatewayPort
+protocol = generic_request_response
+tcp_port = 5022
+serial_port_path = COM4
+baudrate = 19200
+bytesize = 8
+parity = N
+stopbits = 1
+serial_read_timeout_sec = 3.0
+serial_write_timeout_sec = 1.0
+inter_request_delay_ms = 100
+serial_reconnect_sec = 3
+serial_reconnect_max_sec = 30
+max_clients = 16
+client_idle_timeout_sec = 300
+; allowed_hosts = 127.0.0.1,192.168.1.10
+request_terminator = \r
+response_terminator = \r
+xonxoff = False
+rtscts = False
+dsrdtr = False
+
+; ---------------------------------------------------------------------------
+; Full Modbus TCP <-> Modbus RTU gateway
+; ---------------------------------------------------------------------------
+[serial_port_2]
+name = Solis_Inverter_Modbus
+protocol = modbus_rtu_gateway
+tcp_port = 502
+serial_port_path = COM3
+baudrate = 9600
+bytesize = 8
+parity = N
+stopbits = 1
+modbus_timeout_sec = 1.5
+serial_read_timeout_sec = 1.5
+serial_write_timeout_sec = 1.0
+inter_request_delay_ms = 50
+serial_reconnect_sec = 3
+serial_reconnect_max_sec = 30
+max_clients = 16
+client_idle_timeout_sec = 300
+; allowed_hosts = 127.0.0.1
+; rtu_silence_ms = 5
+; force_unit_id = 1
+xonxoff = False
+rtscts = False
+dsrdtr = False

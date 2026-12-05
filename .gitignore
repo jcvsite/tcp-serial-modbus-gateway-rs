@@ -1,0 +1,15 @@
+# Build output
+/target/
+/dist/
+
+# Local settings and logs (config.ini.example is the template)
+config.ini
+gateway.log
+gateway.log.*
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
