@@ -1,5 +1,6 @@
 //! End-to-end: real TCP clients -> gateway runtime -> simulated serial devices.
 
+use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
@@ -347,7 +348,7 @@ fn health_http_reports_ports() {
         |_| {},
     );
     let hp = free_port();
-    let mut health = HealthServer::start("127.0.0.1", hp, gw.shared.clone());
+    let mut health = HealthServer::start("127.0.0.1", hp, HashSet::new(), gw.shared.clone());
     let get = |path: &str, accept: &str| -> String {
         let mut s = connect(hp);
         write!(
@@ -369,6 +370,39 @@ fn health_http_reports_ports() {
     assert!(st.contains(&format!("\"{}\"", gw.port)));
     let m = get("/metrics", "text/plain");
     assert!(m.contains("gateway_serial_up"));
+    health.stop();
+}
+
+/// health_allowed_hosts: a client not on the list gets 403 and no status data.
+#[test]
+fn health_http_allowed_hosts() {
+    let shared = Shared::new();
+    shared.init_port(502, "Solis", "modbus_rtu_gateway", "COM3");
+    let get_status = |hp: u16| -> String {
+        wait_until("health", Duration::from_secs(2), || {
+            TcpStream::connect(("127.0.0.1", hp)).is_ok()
+        });
+        let mut s = connect(hp);
+        write!(s, "GET /status HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
+        let mut out = String::new();
+        s.read_to_string(&mut out).unwrap();
+        out
+    };
+
+    let hp = free_port();
+    let others: HashSet<String> = ["10.9.9.9".to_string()].into();
+    let mut health = HealthServer::start("127.0.0.1", hp, others, shared.clone());
+    let r = get_status(hp);
+    assert!(r.starts_with("HTTP/1.1 403"), "{r}");
+    assert!(!r.contains("Solis"), "{r}");
+    health.stop();
+
+    let hp = free_port();
+    let local: HashSet<String> = ["10.9.9.9".to_string(), "127.0.0.1".to_string()].into();
+    let mut health = HealthServer::start("127.0.0.1", hp, local, shared.clone());
+    let r = get_status(hp);
+    assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+    assert!(r.contains("Solis"), "{r}");
     health.stop();
 }
 

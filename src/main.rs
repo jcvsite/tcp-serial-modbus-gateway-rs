@@ -213,8 +213,10 @@ impl App {
 
     fn restart_health(&mut self, g: &GatewayConfig) {
         let wanted = self.health_port(g);
-        let current = self.health.as_ref().map(|h| h.port);
-        if current == Some(wanted) {
+        let unchanged = self.health.as_ref().is_some_and(|h| {
+            h.port == wanted && h.host == g.listen_host && h.allowed_hosts == g.health_allowed_hosts
+        });
+        if unchanged {
             return;
         }
         if let Some(mut h) = self.health.take() {
@@ -224,6 +226,7 @@ impl App {
             self.health = Some(HealthServer::start(
                 &g.listen_host,
                 wanted,
+                g.health_allowed_hosts.clone(),
                 self.shared.clone(),
             ));
         }

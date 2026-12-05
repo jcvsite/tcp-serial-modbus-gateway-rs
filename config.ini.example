@@ -7,10 +7,14 @@
 ; =============================================================================
 
 [gateway]
+; 0.0.0.0 = reachable from the network; 127.0.0.1 = this PC only.
+; Windows: scripts\Register-GatewayTask.ps1 also opens the ports in the firewall.
 listen_host = 0.0.0.0
 log_level = INFO
 ; 0 = disable HTTP health/metrics; e.g. 8080 enables /health /status /metrics
 health_http_port = 8080
+; Client IPs allowed on the health port (empty = all); others get 403
+; health_allowed_hosts = 127.0.0.1,192.168.1.10
 ; Seconds between config.ini mtime polls (0 = disable auto-reload; UI 'r' still works)
 config_reload_sec = 2
 

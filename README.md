@@ -71,6 +71,21 @@ Health and metrics, when `health_http_port = 8080`:
 `http://127.0.0.1:8080/health`, `/status`, `/metrics`
 (Prometheus text with `Accept: text/plain`).
 
+## Network access
+
+With `listen_host = 0.0.0.0` (the default), every `tcp_port` and the health port
+are reachable from other devices on the network. Use `listen_host = 127.0.0.1`
+for this PC only. To limit which clients may connect, list their IPs in
+`allowed_hosts` (per port) and `health_allowed_hosts` (health port; others get
+`403`). There is no password: keep the ports off the internet.
+
+**Windows Firewall.** The gateway does not open the firewall itself. Run
+interactively, Windows asks "Allow access?" the first time. Run as the startup
+task (SYSTEM), it is never asked, so other PCs are silently blocked.
+`Register-GatewayTask.ps1` therefore adds an inbound rule for the `.exe`, TCP
+only, on the ports in `config.ini`, for all network types. After changing ports,
+run it again with `-FirewallOnly`.
+
 ## Run at startup
 
 **Windows** (elevated PowerShell, from the unzipped folder; the script is in `scripts`):
@@ -79,6 +94,12 @@ Health and metrics, when `health_http_port = 8080`:
 .\scripts\Register-GatewayTask.ps1 -Exe C:\Gateway\tcp-serial-modbus-gateway.exe
 Start-ScheduledTask -TaskName TcpSerialModbusGateway
 ```
+
+This also opens the gateway's ports in Windows Firewall (see
+[Network access](#network-access)); add `-NoFirewall` to skip that.
+`-FirewallOnly` updates only the firewall rule; `-Unregister` removes the task
+and the rule. Linux usually has no inbound firewall on a Raspberry Pi; with
+`ufw`, run `sudo ufw allow <port>/tcp` for each port.
 
 **Linux (systemd)**, `/etc/systemd/system/tcp-serial-modbus-gateway.service`:
 
@@ -121,6 +142,19 @@ cargo build --release      # target/release/tcp-serial-modbus-gateway(.exe)
 cargo test                 # unit + end-to-end tests with simulated devices
 cargo run --example simulate -- 15020 15022 60   # gateway with simulated devices
 ```
+
+### Release zip on Windows
+
+```text
+scripts\build-release.bat               # fmt + clippy + tests, then build and package
+scripts\build-release.bat --skip-tests  # build and package only
+```
+
+This writes `dist\tcp-serial-modbus-gateway-<version>-<target>.zip`, the same
+contents as a CI release download, plus a `.sha256` file. It builds every
+Windows target installed with rustup: x64 always, and ARM64 after
+`rustup target add aarch64-pc-windows-msvc`. Linux and macOS downloads are built
+by CI when a `v*` tag is pushed.
 
 ## License
 

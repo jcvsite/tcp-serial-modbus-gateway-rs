@@ -7,6 +7,15 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
 
 ## [Unreleased]
 
+### Added
+- `scripts\build-release.bat` (2026-12-05) builds the Windows release zips into `dist\`
+  locally: same contents as the CI downloads plus a SHA-256 file. Runs fmt, clippy and
+  tests first unless `--skip-tests` is given.
+- `[gateway] health_allowed_hosts` (2026-12-05): client IPs allowed on the health port
+  (`/health`, `/status`, `/metrics`); others get `403`. Empty = all, as before. Before,
+  anyone on the network could read the status. Tests: `health_http_allowed_hosts`,
+  `health_allowed_hosts_parsed`.
+
 ### Changed
 - **Own repository (2026-12-05):** the Rust build moved from the `rust/` folder of
   `jcvsite/tcp-serial-modbus-gateway` to `jcvsite/tcp-serial-modbus-gateway-rs`.
@@ -15,6 +24,13 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
   zips include the startup script and this changelog.
 - `scripts/Register-GatewayTask.ps1` registers only the Rust `.exe`. Without `-Exe` it
   looks for `tcp-serial-modbus-gateway.exe` next to the script or one folder up.
+- `scripts/Register-GatewayTask.ps1` also adds an inbound Windows Firewall rule (2026-12-05)
+  for the `.exe`, TCP only, on the `tcp_port` and `health_http_port` values in
+  `config.ini`, for all network types. As a SYSTEM startup task the gateway never got
+  Windows' "Allow access?" prompt, so other PCs were silently blocked. New switches:
+  `-NoFirewall`, `-FirewallOnly`; `-Unregister` removes the rule too.
+- A config reload now restarts the health server when `listen_host` or
+  `health_allowed_hosts` changes, not only when `health_http_port` changes.
 
 ### Fixed
 - The `example_config_loads` test no longer reads `config.ini.example` from outside the crate.

@@ -137,6 +137,8 @@ pub struct GatewayConfig {
     pub log_level: String,
     /// 0 = disabled.
     pub health_http_port: u16,
+    /// Client IPs allowed on the health port; empty = all.
+    pub health_allowed_hosts: HashSet<String>,
     /// Poll interval for config changes; 0 = disabled.
     pub config_reload_sec: f64,
     pub config_path: PathBuf,
@@ -367,12 +369,7 @@ fn parse_port_section(section: &str, raw: &HashMap<String, String>) -> Result<Po
     cfg.max_clients = parse_int(raw, "max_clients", 16)?.max(1) as usize;
     cfg.serial_queue_max = parse_int(raw, "serial_queue_max", 100)?.max(1) as usize;
     cfg.client_idle_timeout_sec = parse_float(raw, "client_idle_timeout_sec", 300.0)?;
-    cfg.allowed_hosts = get(raw, "allowed_hosts")
-        .unwrap_or("")
-        .split(',')
-        .map(|h| h.trim().to_string())
-        .filter(|h| !h.is_empty())
-        .collect();
+    cfg.allowed_hosts = parse_host_list(get(raw, "allowed_hosts").unwrap_or(""));
     if let Some(v) = get(raw, "rtu_silence_ms") {
         if !v.trim().is_empty() {
             cfg.rtu_silence_ms = Some(parse_float(raw, "rtu_silence_ms", 0.0)?);
@@ -384,6 +381,15 @@ fn parse_port_section(section: &str, raw: &HashMap<String, String>) -> Result<Po
     Ok(cfg)
 }
 
+/// Comma-separated client IPs (`allowed_hosts`, `health_allowed_hosts`); empty = all.
+pub fn parse_host_list(value: &str) -> HashSet<String> {
+    value
+        .split(',')
+        .map(|h| h.trim().to_string())
+        .filter(|h| !h.is_empty())
+        .collect()
+}
+
 pub const DEFAULT_CONFIG: &str = "\
 ; TCP Serial Modbus Gateway - default config written on first start.
 ; Set serial_port_path to your adapter (run with --list-ports to see them),
@@ -393,6 +399,7 @@ pub const DEFAULT_CONFIG: &str = "\
 listen_host = 0.0.0.0
 log_level = INFO
 health_http_port = 8080
+; health_allowed_hosts = 127.0.0.1,192.168.1.10
 config_reload_sec = 2
 
 [serial_port_1]
@@ -483,6 +490,11 @@ pub fn parse_configs(
             .unwrap_or_else(|| "INFO".into())
             .to_uppercase(),
         health_http_port,
+        health_allowed_hosts: parse_host_list(
+            g.get("health_allowed_hosts")
+                .map(String::as_str)
+                .unwrap_or(""),
+        ),
         config_reload_sec,
         config_path: config_path.to_path_buf(),
     };
@@ -608,6 +620,7 @@ mod tests {
         let (g, ports) = parse_configs(text, Path::new("config.ini")).unwrap();
         assert_eq!(g.listen_host, "0.0.0.0");
         assert_eq!(g.health_http_port, 8080);
+        assert!(g.health_allowed_hosts.is_empty());
         assert_eq!(ports.len(), 2);
         let seplos = &ports[0];
         assert_eq!(seplos.protocol, Protocol::Generic);
@@ -622,6 +635,15 @@ mod tests {
         assert_eq!(solis.modbus_timeout_sec, 1.5);
         assert_eq!(solis.serial_timeout_sec(), 1.5);
         assert!(solis.force_unit_id.is_none());
+    }
+
+    #[test]
+    fn health_allowed_hosts_parsed() {
+        let text = "[gateway]\nhealth_http_port = 8080\nhealth_allowed_hosts = 127.0.0.1, 192.168.1.10 ,\n";
+        let (g, _) = parse_configs(text, Path::new("config.ini")).unwrap();
+        assert_eq!(g.health_allowed_hosts.len(), 2);
+        assert!(g.health_allowed_hosts.contains("127.0.0.1"));
+        assert!(g.health_allowed_hosts.contains("192.168.1.10"));
     }
 
     #[test]

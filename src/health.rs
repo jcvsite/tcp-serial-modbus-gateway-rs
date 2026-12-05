@@ -1,5 +1,6 @@
 //! Minimal read-only HTTP endpoint: `/health`, `/status`, `/metrics`.
 
+use std::collections::HashSet;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -15,16 +16,27 @@ use crate::VERSION;
 
 pub struct HealthServer {
     pub port: u16,
+    /// `listen_host` and allowed client IPs it was started with (a change needs a restart).
+    pub host: String,
+    pub allowed_hosts: HashSet<String>,
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
 }
 
 impl HealthServer {
-    /// Start serving on `host:port`. Logs and returns a stopped server on failure.
-    pub fn start(host: &str, port: u16, shared: Arc<Shared>) -> HealthServer {
+    /// Start serving on `host:port`. Clients whose IP is not in a non-empty
+    /// `allowed_hosts` get 403. Logs and returns a stopped server on failure.
+    pub fn start(
+        host: &str,
+        port: u16,
+        allowed_hosts: HashSet<String>,
+        shared: Arc<Shared>,
+    ) -> HealthServer {
         let stop = Arc::new(AtomicBool::new(false));
         let mut server = HealthServer {
             port,
+            host: host.to_string(),
+            allowed_hosts: allowed_hosts.clone(),
             stop: stop.clone(),
             thread: None,
         };
@@ -54,11 +66,16 @@ impl HealthServer {
             .spawn(move || {
                 while !stop.load(Ordering::SeqCst) && !shared.stopping() {
                     match listener.accept() {
-                        Ok((stream, _)) => {
+                        Ok((stream, addr)) => {
                             let shared = shared.clone();
+                            let allowed = allowed_hosts.is_empty()
+                                || allowed_hosts.contains(&addr.ip().to_string());
+                            if !allowed {
+                                log::warn!("HTTP: Rejected {addr} (not in health_allowed_hosts)");
+                            }
                             let _ = thread::Builder::new().name("HealthHTTP-conn".into()).spawn(
                                 move || {
-                                    if let Err(e) = handle_conn(stream, &shared) {
+                                    if let Err(e) = handle_conn(stream, allowed, &shared) {
                                         log::debug!("HTTP: {e}");
                                     }
                                 },
@@ -92,7 +109,7 @@ impl Drop for HealthServer {
     }
 }
 
-fn handle_conn(mut stream: TcpStream, shared: &Shared) -> io::Result<()> {
+fn handle_conn(mut stream: TcpStream, allowed: bool, shared: &Shared) -> io::Result<()> {
     stream.set_nonblocking(false)?;
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
@@ -112,6 +129,16 @@ fn handle_conn(mut stream: TcpStream, shared: &Shared) -> io::Result<()> {
                 b"{\"error\":\"headers too large\"}",
             );
         }
+    }
+    // Answer only after the request is read: closing with unread data resets the
+    // connection (Windows), and the client would never see the 403.
+    if !allowed {
+        return respond(
+            &mut stream,
+            403,
+            "application/json",
+            b"{\"error\":\"forbidden\"}",
+        );
     }
     let text = String::from_utf8_lossy(&buf);
     let mut lines = text.split("\r\n");
@@ -212,6 +239,7 @@ pub fn route(path: &str, accept: &str, shared: &Shared) -> (u16, &'static str, V
 fn reason(code: u16) -> &'static str {
     match code {
         200 => "OK",
+        403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
         431 => "Request Header Fields Too Large",
