@@ -20,5 +20,5 @@
 - [ ] Windows `.exe` file properties: publisher "JCV Softwares", version, icon.
 - [ ] Code signing for the Windows `.exe` (avoids the SmartScreen warning).
 - [ ] After hardware checks: release v3.0.0 from this repository.
-- [ ] Python repo: remove `rust.yml` and `rust/` ignores; README/CHANGELOG link here.
+- [x] Python repo is Python only: Rust parts removed from its working tree (2026-12-05; JC commits there).
 - [ ] Update solar-monitoring docs to link this repository's download.

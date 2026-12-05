@@ -70,7 +70,8 @@ new Python release or library update can no longer break an install.
 3. [x] Port tests + end-to-end tests with simulated devices; Python Solis plugin checked through the gateway.
 4. [ ] CI matrix and release packaging (written; first CI run pending in the new repository).
 5. [ ] Hardware check on the new Windows PC (needs a device).
-6. [ ] README: Rust build is the recommended download; Python stays as fallback
-       until hardware checks pass on Windows and Linux.
+6. [ ] Release v3.0.0 from this repository after hardware checks pass on Windows
+       and Linux. (The Python repository is maintained separately and does not
+       link to or package the Rust build.)
 7. [x] Own repository (2026-12-05): `config.ini.example`, `LICENSE`, startup script and CI moved in; test path fixed.
-8. [ ] Python repo points users here once v3.0.0 is released.
+8. [x] Python repo stays Python only (JC, 2026-12-05): its Rust README section, CI, plan and `-Exe` script option were removed.
