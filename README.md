@@ -260,7 +260,6 @@ If you use it, a star and a link back are appreciated.
 
 If you find it useful:
 
-- [Buy Me a Coffee](https://coff.ee/jcvsite)
 - [PayPal](https://paypal.me/jcvsite)
 
 ## License
