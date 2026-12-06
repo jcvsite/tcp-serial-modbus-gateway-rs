@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>TCP Serial Modbus Gateway (small sizes)</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f3a4d"/>
+      <stop offset="1" stop-color="#0d1b26"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Serial: D-sub connector, 3 + 2 pins, heavy strokes -->
+  <path d="M30 170 H222 L202 342 H50 Z" fill="none" stroke="#2dd4bf" stroke-width="40" stroke-linejoin="round"/>
+  <g fill="#2dd4bf">
+    <circle cx="82" cy="226" r="20"/><circle cx="126" cy="226" r="20"/><circle cx="170" cy="226" r="20"/>
+    <circle cx="104" cy="286" r="20"/><circle cx="148" cy="286" r="20"/>
+  </g>
+  <!-- Two-way arrow -->
+  <path d="M246 256 H316 M286 214 L326 256 L286 298" stroke="#fbbf24" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Network hub -->
+  <g stroke="#e6f0f4" stroke-width="32" stroke-linecap="round">
+    <line x1="410" y1="262" x2="410" y2="140"/><line x1="410" y1="262" x2="352" y2="370"/><line x1="410" y1="262" x2="468" y2="370"/>
+  </g>
+  <g fill="#e6f0f4"><circle cx="410" cy="262" r="46"/><circle cx="410" cy="128" r="36"/><circle cx="346" cy="380" r="36"/><circle cx="474" cy="380" r="36"/></g>
+</svg>

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="TCP Serial Modbus Gateway logo" width="128"/>
+</p>
+
 <h1 align="center">TCP Serial Modbus Gateway</h1>
 
 <p align="center">
@@ -245,6 +249,8 @@ tests/e2e.rs                              # End-to-end tests
 config.ini.example                        # Template (copy to config.ini)
 scripts/Register-GatewayTask.ps1          # Windows Scheduled Task + firewall helper
 scripts/build-release.bat                 # Windows release zip into dist\
+build.rs                                  # Windows .exe icon and file properties
+assets/                                   # Logo (SVG) and icon.ico
 ```
 
 ## Community & Support

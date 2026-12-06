@@ -7,6 +7,13 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
 
 ## [Unreleased]
 
+### Added
+- Logo (2026-12-06): `assets/logo.svg`, with a simpler `assets/logo-small.svg` for 16-48 px.
+  Shown at the top of the README.
+- Windows `.exe` icon and file properties (2026-12-06): Explorer and the taskbar show the
+  logo, and Properties > Details shows company "JCV Softwares", product name, version and
+  copyright. Embedded by `build.rs` (`winresource`) for Windows builds only.
+
 ## [3.0.0-alpha.2] - 2026-12-06
 
 First release from this repository. Not yet checked on the Solis / Seplos hardware;

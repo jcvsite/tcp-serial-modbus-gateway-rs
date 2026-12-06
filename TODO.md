@@ -22,7 +22,7 @@
 - [x] Solis inverter over Modbus RTU: Windows x64 release build (2026-12-05) ran overnight without errors, checked by JC (2026-12-06).
 - [x] Seplos v2 BMS over the generic bridge: same overnight run, no errors, checked by JC (2026-12-06).
 - [~] Raspberry Pi (arm64 and armv7) with a USB-RS485 adapter.
-- [ ] Windows `.exe` file properties: publisher "JCV Softwares", version, icon.
+- [x] Windows `.exe` file properties: publisher "JCV Softwares", version, icon; checked on the release `.exe` (2026-12-06).
 - [ ] Code signing for the Windows `.exe` (avoids the SmartScreen warning).
 - [x] Version 3.0.0-alpha.2 prepared: changelog section, pre-release flag in release CI, JCV Softwares copyright (2026-12-06).
 - [x] Pushed and tagged `v3.0.0-alpha.2`; CI passed, pre-release published on GitHub (2026-12-06).
