@@ -29,5 +29,5 @@
 - [ ] Add `.sha256` files to the CI release downloads (the local `build-release.bat` already makes them).
 - [ ] After hardware checks: release v3.0.0 from this repository.
 - [x] Python repo is Python only, committed and pushed; its README opens with "moving to the Rust version" and links here (2026-12-05).
-- [ ] Make this repository public: it is private, so the link in the Python README gives other people a 404.
+- [x] Repository public; repo, v3.0.0-alpha.2 release, downloads and README badges checked without login (2026-12-06).
 - [ ] Update solar-monitoring docs to link this repository's download.
