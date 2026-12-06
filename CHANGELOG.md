@@ -7,6 +7,11 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
 
 ## [Unreleased]
 
+## [3.0.0-alpha.2] - 2026-12-06
+
+First release from this repository. Not yet checked on the Solis / Seplos hardware;
+3.0.0 follows those checks.
+
 ### Added
 - `scripts\build-release.bat` (2026-12-05) builds the Windows release zips into `dist\`
   locally: same contents as the CI downloads plus a SHA-256 file. Runs fmt, clippy and
@@ -32,6 +37,9 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
   `config.ini`, for all network types. As a SYSTEM startup task the gateway never got
   Windows' "Allow access?" prompt, so other PCs were silently blocked. New switches:
   `-NoFirewall`, `-FirewallOnly`; `-Unregister` removes the rule too.
+- Copyright, crate author and README credit are now **JCV Softwares** (2026-12-06).
+- Release CI marks versions with a suffix (`-alpha.N`, `-rc.N`) as pre-releases on
+  GitHub (2026-12-06). It still creates a draft, to be published by hand.
 - A config reload now restarts the health server when `listen_host` or
   `health_allowed_hosts` changes, not only when `health_http_port` changes.
 
@@ -53,4 +61,6 @@ from the [Python version](https://github.com/jcvsite/tcp-serial-modbus-gateway) 
 - Serial reads never change the port timeouts. On Windows each change reprogrammed
   the port, and some USB-RS485 driver versions then dropped or delayed reply bytes.
 
-[Unreleased]: https://github.com/jcvsite/tcp-serial-modbus-gateway-rs/commits/main
+[Unreleased]: https://github.com/jcvsite/tcp-serial-modbus-gateway-rs/compare/v3.0.0-alpha.2...main
+[3.0.0-alpha.2]: https://github.com/jcvsite/tcp-serial-modbus-gateway-rs/releases/tag/v3.0.0-alpha.2
+[3.0.0-alpha.1]: https://github.com/jcvsite/tcp-serial-modbus-gateway-rs/blob/main/CHANGELOG.md#300-alpha1---2026-11-18

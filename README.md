@@ -254,7 +254,7 @@ scripts/build-release.bat                 # Windows release zip into dist\
 - **Security**: see [SECURITY.md](SECURITY.md)
 - **Changelog**: see [CHANGELOG.md](CHANGELOG.md)
 
-This project was created and is maintained by **JC Villalon** ([@jcvsite](https://github.com/jcvsite)).
+This project was created and is maintained by **JCV Softwares** ([@jcvsite](https://github.com/jcvsite)).
 It is a personal project provided “as is”; timely support for every issue is not guaranteed.
 If you use it, a star and a link back are appreciated.
 

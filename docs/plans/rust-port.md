@@ -1,6 +1,6 @@
 # Plan: TCP Serial Modbus Gateway in Rust
 
-Status: in progress (started 2026-11-18; own repository since 2026-12-05). Owner: JC Villalon.
+Status: in progress (started 2026-11-18; own repository since 2026-12-05). Owner: JCV Softwares.
 
 ## Goal
 

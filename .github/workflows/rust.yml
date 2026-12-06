@@ -105,3 +105,5 @@ jobs:
         with:
           files: dist/*
           draft: true
+          # Versions with a suffix (3.0.0-alpha.2, -rc.1) are marked as pre-releases.
+          prerelease: ${{ contains(github.ref_name, '-') }}

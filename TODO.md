@@ -24,6 +24,9 @@
 - [~] Raspberry Pi (arm64 and armv7) with a USB-RS485 adapter.
 - [ ] Windows `.exe` file properties: publisher "JCV Softwares", version, icon.
 - [ ] Code signing for the Windows `.exe` (avoids the SmartScreen warning).
+- [x] Version 3.0.0-alpha.2 prepared: changelog section, pre-release flag in release CI, JCV Softwares copyright (2026-12-06).
+- [ ] Push and tag `v3.0.0-alpha.2`, then publish the draft release (pre-release) on GitHub.
+- [ ] Add `.sha256` files to the CI release downloads (the local `build-release.bat` already makes them).
 - [ ] After hardware checks: release v3.0.0 from this repository.
 - [x] Python repo is Python only, committed and pushed; its README opens with "moving to the Rust version" and links here (2026-12-05).
 - [ ] Make this repository public: it is private, so the link in the Python README gives other people a 404.

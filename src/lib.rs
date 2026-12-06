@@ -3,7 +3,7 @@
 //! Multi-port TCP <-> serial bridge with Modbus TCP <-> RTU conversion and a
 //! terminator-framed opaque bridge (for example the Seplos BMS text protocol).
 //!
-//! Copyright (c) 2026 JC Villalon. MIT License.
+//! Copyright (c) 2026 JCV Softwares. MIT License.
 
 pub mod bridge;
 pub mod config;

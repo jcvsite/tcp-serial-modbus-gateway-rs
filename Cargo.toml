@@ -1,10 +1,10 @@
 [package]
 name = "tcp-serial-modbus-gateway"
-version = "3.0.0-alpha.1"
+version = "3.0.0-alpha.2"
 edition = "2021"
 rust-version = "1.75"
 description = "Multi-port TCP <-> serial gateway with Modbus TCP <-> RTU conversion and a terminator-framed bridge"
-authors = ["JC Villalon"]
+authors = ["JCV Softwares"]
 license = "MIT"
 repository = "https://github.com/jcvsite/tcp-serial-modbus-gateway-rs"
 readme = "README.md"
